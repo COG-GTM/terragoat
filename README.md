@@ -209,7 +209,7 @@ export TF_VAR_environment="dev"
 export TF_TERRAGOAT_STATE_BUCKET=remote-state-bucket-terragoat
 export TF_VAR_credentials_path=<PATH_TO_CREDNETIALS_FILE> # example: export TF_VAR_credentials_path=terragoat_credentials.json
 export TF_VAR_project=<YOUR_PROJECT_NAME_HERE>
-export TF_VAR_gke_master_authorized_cidr=<TRUSTED_CIDR> # CIDR allowed to reach the GKE API, defaults to the cluster subnet 10.0.0.0/24
+export TF_VAR_gke_master_authorized_cidr="10.0.0.0/24" # replace with the IPv4 CIDR allowed to reach the GKE API (default: the cluster subnet)
 
 # Create storage bucket
 gsutil mb gs://${TF_TERRAGOAT_STATE_BUCKET}
