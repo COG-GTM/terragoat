@@ -71,11 +71,11 @@ def _plan_with_cidr(tmp_path, cidr):
 
 
 @pytest.mark.skipif(shutil.which("terraform") is None, reason="terraform CLI not installed")
-@pytest.mark.parametrize("cidr", ["0.0.0.0/0", "::/0", "not-a-cidr", "10.0.0.0"])
+@pytest.mark.parametrize("cidr", ["0.0.0.0/0", "::/0", "not-a-cidr", "10.0.0.0", "10.0.0.5/24", "fd00::/64"])
 def test_control_plane_cidr_override_rejects_world_and_invalid(tmp_path, cidr):
     result = _plan_with_cidr(tmp_path, cidr)
     assert result.returncode != 0
-    assert "must not be 0.0.0.0/0" in result.stderr
+    assert "IPv4 network CIDR other than 0.0.0.0/0" in " ".join(result.stderr.split())
 
 
 @pytest.mark.skipif(shutil.which("terraform") is None, reason="terraform CLI not installed")
