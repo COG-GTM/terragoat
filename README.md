@@ -6,7 +6,7 @@
 [![CIS GCP](https://www.bridgecrew.cloud/badges/github/bridgecrewio/terragoat/cis_gcp)](https://www.bridgecrew.cloud/link/badge?vcs=github&fullRepo=bridgecrewio%2Fterragoat&benchmark=CIS+GCP+V1.1)
 [![CIS AWS](https://www.bridgecrew.cloud/badges/github/bridgecrewio/terragoat/cis_aws)](https://www.bridgecrew.cloud/link/badge?vcs=github&fullRepo=bridgecrewio%2Fterragoat&benchmark=CIS+AWS+V1.2)
 [![PCI](https://www.bridgecrew.cloud/badges/github/bridgecrewio/terragoat/pci)](https://www.bridgecrew.cloud/link/badge?vcs=github&fullRepo=bridgecrewio%2Fterragoat&benchmark=PCI-DSS+V3.2)
-![Terraform Version](https://img.shields.io/badge/tf-%3E%3D0.12.0-blue.svg) 
+![Terraform Version](https://img.shields.io/badge/tf-%3E%3D0.13.0-blue.svg) 
 [![slack-community](https://img.shields.io/badge/Slack-4A154B?style=plastic&logo=slack&logoColor=white)](https://slack.bridgecrew.io/)
 
 
@@ -41,7 +41,7 @@ Before you proceed please take a not of these warning:
 
 ## Requirements
 
-* Terraform 0.12
+* Terraform 0.13 or later
 * aws cli
 * azure cli
 
@@ -209,6 +209,7 @@ export TF_VAR_environment="dev"
 export TF_TERRAGOAT_STATE_BUCKET=remote-state-bucket-terragoat
 export TF_VAR_credentials_path=<PATH_TO_CREDNETIALS_FILE> # example: export TF_VAR_credentials_path=terragoat_credentials.json
 export TF_VAR_project=<YOUR_PROJECT_NAME_HERE>
+export TF_VAR_gke_master_authorized_cidr="10.0.0.0/24" # replace with the IPv4 CIDR allowed to reach the GKE API (default: the cluster subnet)
 
 # Create storage bucket
 gsutil mb gs://${TF_TERRAGOAT_STATE_BUCKET}
