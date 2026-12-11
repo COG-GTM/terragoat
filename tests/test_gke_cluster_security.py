@@ -1,8 +1,11 @@
 import ipaddress
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import hcl2
+import pytest
 
 GCP_DIR = Path(__file__).resolve().parent.parent / "terraform" / "gcp"
 VAR_REF = re.compile(r"^\$\{var\.([A-Za-z0-9_-]+)\}$")
@@ -52,3 +55,30 @@ def test_control_plane_not_open_to_internet():
         network = ipaddress.ip_network(_resolve(block["cidr_block"]))
         assert network.prefixlen > 0, f"{network} exposes the control plane to the internet"
         assert network.is_private, f"{network} is not a private range"
+
+
+def _plan_with_cidr(tmp_path, cidr):
+    shutil.copy(GCP_DIR / "variables.tf", tmp_path)
+    subprocess.run(["terraform", "init", "-input=false", "-no-color"], cwd=tmp_path, check=True, capture_output=True)
+    return subprocess.run(
+        [
+            "terraform", "plan", "-input=false", "-no-color", "-lock=false",
+            "-var", "credentials_path=unused", "-var", "project=unused",
+            "-var", f"gke_master_authorized_cidr={cidr}",
+        ],
+        capture_output=True, text=True, cwd=tmp_path, timeout=120,
+    )
+
+
+@pytest.mark.skipif(shutil.which("terraform") is None, reason="terraform CLI not installed")
+@pytest.mark.parametrize("cidr", ["0.0.0.0/0", "::/0", "not-a-cidr", "10.0.0.0"])
+def test_control_plane_cidr_override_rejects_world_and_invalid(tmp_path, cidr):
+    result = _plan_with_cidr(tmp_path, cidr)
+    assert result.returncode != 0
+    assert "must not be 0.0.0.0/0" in result.stderr
+
+
+@pytest.mark.skipif(shutil.which("terraform") is None, reason="terraform CLI not installed")
+def test_control_plane_cidr_override_accepts_trusted_range(tmp_path):
+    result = _plan_with_cidr(tmp_path, "192.168.10.0/24")
+    assert result.returncode == 0, result.stderr

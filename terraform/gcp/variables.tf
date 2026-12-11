@@ -29,7 +29,7 @@ variable "gke_master_authorized_cidr" {
   description = "Trusted private CIDR allowed to reach the GKE control plane"
 
   validation {
-    condition     = can(cidrhost(var.gke_master_authorized_cidr, 0)) && tonumber(split("/", var.gke_master_authorized_cidr)[1]) > 0
+    condition     = can(cidrhost(var.gke_master_authorized_cidr, 0)) && try(tonumber(split("/", var.gke_master_authorized_cidr)[1]) > 0, false)
     error_message = "gke_master_authorized_cidr must be a valid CIDR and must not be 0.0.0.0/0."
   }
 }
