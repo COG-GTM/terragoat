@@ -5,6 +5,7 @@ on:
       - master
 jobs:
   build:
+    if: github.repository == 'bridgecrewio/terragoat'
     runs-on: [self-hosted, public, linux, x64]
     steps:
       - uses: actions/checkout@v2
